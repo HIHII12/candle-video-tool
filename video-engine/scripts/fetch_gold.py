@@ -713,6 +713,91 @@ def explain(cfg: dict) -> dict:
     return {"steps": reasons + [plan, verdict, lesson], "result": result}
 
 
+INSIGHT_HOOKS = [
+    "Reversal — or a trap?",
+    "Would you take this trade?",
+    "Read it before price does",
+    "Textbook pattern. Real outcome?",
+    "What happens at the neckline?",
+    "Pattern complete. Now what?",
+    "One line decides this trade",
+    "Spot it early, trade it calmly",
+]
+
+
+def insight(cfg: dict) -> dict:
+    """Script for the Global Gold Insights pattern breakdown, in English.
+
+    One short statement per beat, every number read off this chart: the
+    structure that makes the pattern, the line that confirms it, the level that
+    proves it wrong, the textbook plan, then what price actually did and what
+    to keep from it. Nothing here claims a win rate or a profit.
+    """
+    pat = cfg["pattern"]
+    tr = cfg["patternTrade"]
+    out = cfg["patternOutcome"]
+    long_ = cfg["patternSide"] == "LONG"
+    name = pat["name"]
+    neck = pat["neckline"]
+    p = lambda x: f"{x:,.1f}"
+    risk = abs(tr["entry"] - tr["stop"])
+    rr = abs(tr["target"] - tr["entry"]) / risk if risk else 0.0
+    pts = pat["points"]
+
+    if name == "Double Bottom":
+        structure = f"Two lows hold near **{p(min(x['price'] for x in pts))}** — sellers failed twice"
+    elif name == "Double Top":
+        structure = f"Two highs rejected near **{p(max(x['price'] for x in pts))}** — buyers failed twice"
+    elif name == "Head & Shoulders":
+        structure = "Right shoulder prints a **lower high** — buyers are fading"
+    else:  # Inverse Head & Shoulders
+        structure = "Right shoulder holds a **higher low** — sellers are fading"
+
+    trigger = (f"A close **above {p(neck)}** — the neckline — confirms it" if long_
+               else f"A close **below {p(neck)}** — the neckline — confirms it")
+    invalid = (f"Back **below {p(tr['stop'])}** and the pattern is wrong" if long_
+               else f"Back **above {p(tr['stop'])}** and the pattern is wrong")
+    plan = f"Break, retest, then the measured move to **{p(tr['target'])}**"
+
+    if out["result"] == "TP":
+        verdict = {"head": f"Target reached  +{rr:.1f}R", "tone": "win",
+                   "text": "Price broke the neckline and followed through to target"}
+        lessons = [
+            "Wait for the close beyond the neckline — not the first touch",
+            "The pattern is the map. The neckline close is the signal",
+            "Measured targets keep exits objective, not emotional",
+        ]
+    elif out["result"] == "SL":
+        verdict = {"head": "Invalidated  −1R", "tone": "loss",
+                   "text": "Price moved back through the invalidation level and hit the planned stop"}
+        lessons = [
+            "Patterns fail. The invalidation level keeps the loss small",
+            "A loss at the planned stop is a trade done right",
+        ]
+        if rr >= 1.5:  # below that the arithmetic is not a point worth making
+            lessons.append(f"At 1:{rr:.1f}, one win covers {rr:.1f} losses like this")
+    else:
+        verdict = {"head": "Still open", "tone": "flat",
+                   "text": "Neither the target nor the stop was reached"}
+        lessons = ["Not every setup resolves fast. Let the plan play out"]
+
+    seed = len(cfg["candles"]) * 31 + int(neck)
+    return {
+        "pattern": name,
+        "bias": "Bullish reversal" if long_ else "Bearish reversal",
+        "hook": INSIGHT_HOOKS[seed % len(INSIGHT_HOOKS)],
+        "notes": [
+            {"tag": "Structure", "text": structure, "focus": "points"},
+            {"tag": "Trigger", "text": trigger, "focus": "neckline"},
+            {"tag": "Invalidation", "text": invalid, "focus": "stop"},
+            {"tag": "The plan", "text": plan, "focus": "plan"},
+        ],
+        "rr": round(rr, 2),
+        "verdict": verdict,
+        "lesson": lessons[seed % len(lessons)],
+    }
+
+
 def find_scenario(candles: list[dict], setup: int, future: int, min_rr: float,
                   want: str = "any", judge: str = "channel",
                   max_gap_min: int = 90, legible: bool = False) -> dict:
@@ -754,7 +839,7 @@ def find_scenario(candles: list[dict], setup: int, future: int, min_rr: float,
             continue
         score = (2 if sc["pattern"] else 0) + (1 if sc["fvgs"] else 0)
         full = 3
-        if legible:
+        if legible and judge == "channel":
             # Constructed series can choose their moment freely, so choose one
             # that reads on a phone and has something to teach:
             #  - the channel must fill a fair share of the chart. A long trend
@@ -826,6 +911,8 @@ def main() -> None:
                         max_gap_min=max_gap)
     cfg["pair"] = args.pair
     cfg["explain"] = explain(cfg)
+    if args.judge == "pattern" and cfg.get("patternTrade"):
+        cfg["insight"] = insight(cfg)
     if args.offline_seed is not None:
         cfg["note"] = "offline"
         cfg["hookIndex"] = args.offline_seed % 1000

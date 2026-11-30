@@ -2,6 +2,9 @@ import React from 'react';
 import {Composition} from 'remotion';
 import {ForexChart} from './ForexChart/ForexChart';
 import {XauChart} from './XauChart/XauChart';
+import {GoldInsight, type GoldInsightProps} from './GoldInsight/GoldInsight';
+import {GDURATION} from './GoldInsight/theme';
+import ggiDefault from './data/ggi-default.json';
 import {DURATION, durationFor} from './XauChart/storyboard';
 import {LessonShort} from './LessonShort/LessonShort';
 import {LESSON_DURATION} from './LessonShort/theme';
@@ -84,6 +87,15 @@ export const RemotionRoot: React.FC = () => {
         width={1280}
         height={720}
         defaultProps={{locale: 'vi' as const}}
+      />
+      <Composition
+        id="GoldInsight"
+        component={GoldInsight}
+        durationInFrames={GDURATION}
+        fps={60}
+        width={1080}
+        height={1920}
+        defaultProps={ggiDefault as unknown as GoldInsightProps}
       />
       <Composition
         id="XauChart"

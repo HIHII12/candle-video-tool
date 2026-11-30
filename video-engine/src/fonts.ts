@@ -36,6 +36,7 @@
  * Variable pinned to weight 900 — the same design at the same weight.
  */
 import {ARCHIVO_VI_WOFF2, ARCHIVO_WOFF2, INTER_VI_WOFF2, INTER_WOFF2} from './fontData';
+import {CINZEL_600_WOFF2, CINZEL_700_WOFF2} from './fontCinzel';
 
 /**
  * The Vietnamese subset's range, copied from what Google Fonts serves.
@@ -52,6 +53,7 @@ const VI_RANGE = [
 
 const INTER = 'Inter Local';
 const ARCHIVO = 'Archivo Black Local';
+const CINZEL = 'Cinzel Local';
 const STYLE_ID = 'xau-embedded-fonts';
 
 if (typeof document !== 'undefined' && !document.getElementById(STYLE_ID)) {
@@ -70,6 +72,10 @@ if (typeof document !== 'undefined' && !document.getElementById(STYLE_ID)) {
     `@font-face{font-family:"${ARCHIVO}";src:url(${ARCHIVO_VI_WOFF2}) format("woff2");`,
     `font-weight:400;font-style:normal;font-display:block;font-variation-settings:"wght" 900;`,
     `unicode-range:${VI_RANGE}}`,
+    `@font-face{font-family:"${CINZEL}";src:url(${CINZEL_600_WOFF2}) format("woff2");`,
+    `font-weight:600;font-style:normal;font-display:block}`,
+    `@font-face{font-family:"${CINZEL}";src:url(${CINZEL_700_WOFF2}) format("woff2");`,
+    `font-weight:700;font-style:normal;font-display:block}`,
   ].join('');
   document.head.appendChild(style);
 }
@@ -79,3 +85,6 @@ export const DISPLAY_FONT = `"${ARCHIVO}", Impact, sans-serif`;
 
 /** Text face: real weights 400-800, used where copy has to be read. */
 export const TEXT_FONT = `"${INTER}", system-ui, sans-serif`;
+
+/** Engraved serif for brand-voice titles (Global Gold Insights). Latin only. */
+export const SERIF_FONT = `"${CINZEL}", "Times New Roman", serif`;
