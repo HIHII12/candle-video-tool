@@ -265,7 +265,10 @@ export const GoldInsight: React.FC<GoldInsightProps> = (props) => {
           <clipPath id="chartClip">
             <rect x={CHART.x} y={CHART.y} width={CHART.w} height={CHART.h} rx={6} />
           </clipPath>
-          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+          {/* userSpaceOnUse: with the default bounding-box units a perfectly
+              horizontal line has zero height, so the filter region is empty and
+              the glowing neckline vanished exactly when it was being explained. */}
+          <filter id="glow" filterUnits="userSpaceOnUse" x={0} y={0} width={1080} height={1920}>
             <feGaussianBlur stdDeviation="4" result="b" />
             <feMerge>
               <feMergeNode in="b" />
@@ -330,21 +333,53 @@ export const GoldInsight: React.FC<GoldInsightProps> = (props) => {
             })}
           </g>
 
-          {/* neckline */}
-          {after(1) && (
-            <g opacity={focusDim(1)}>
-              <line
-                x1={X(pMin - 3)}
-                x2={X(pMin - 3) + (X(setupCount + room - 1) - X(pMin - 3)) * drawNeck}
-                y1={Y(pat.neckline)}
-                y2={Y(pat.neckline)}
-                stroke={G.gold}
-                strokeWidth={2}
-                filter={noteIdx === 1 ? 'url(#glow)' : undefined}
-              />
-              {labelPill(X(pMin - 3) + 6, Y(pat.neckline) - 26, `NECKLINE  ${fmt(pat.neckline)}`, G.goldHi, 'start', ease(frame, [GB.notes[1][0] + 70, GB.notes[1][0] + 70 + UNIT]))}
-            </g>
-          )}
+          {/* trigger line: a horizontal neckline, or a sloped triangle / flag /
+              wedge edge, which stops a few bars past the break instead of
+              running on into empty space at its own angle */}
+          {after(1) && (() => {
+            const t = pat.trigger;
+            const [ia, pa] = t ? t.a : [pMin - 3, pat.neckline];
+            const [ib, pb] = t ? t.b : [setupCount + room - 1, pat.neckline];
+            const flat = Math.abs(pb - pa) < 1e-6;
+            const iEnd = flat ? setupCount + room - 1 : ib + 1;
+            const pAt = (i: number) => pa + ((pb - pa) * (i - ia)) / (ib - ia || 1);
+            const iNow = ia + (iEnd - ia) * drawNeck;
+            const label = (t?.label ?? 'NECKLINE').toUpperCase();
+            return (
+              <g opacity={focusDim(1)}>
+                <line x1={X(ia)} x2={X(iNow)} y1={Y(pa)} y2={Y(pAt(iNow))} stroke={G.gold} strokeWidth={2} strokeLinecap="round" filter={noteIdx === 1 ? 'url(#glow)' : undefined} />
+                {(() => {
+                  // On the free side of the line (candles sit on the other),
+                  // at the spot furthest from any labelled point, priced where
+                  // it stands — the number on a sloped line changes along it.
+                  const text = `${label}  ${fmt(pat.neckline)}`;
+                  const w = text.length * 11.2 + 26;
+                  const side = long ? 'above' : 'below';
+                  // Point labels on the same side of the chart are the only
+                  // ones this pill can collide with; measure in pixels.
+                  const rivals = pts
+                    .filter((q) => (q.pos ?? (long ? 'below' : 'above')) === side)
+                    .map((q) => {
+                      const hw = (q.label.length * 11.2 + 26) / 2;
+                      return [X(q.index) - hw - 10, X(q.index) + hw + 10] as const;
+                    });
+                  let far = Math.ceil(ia) + 1;
+                  let best = -Infinity;
+                  for (let i = Math.ceil(ia) + 1; i <= setupCount - 4; i++) {
+                    const x0 = X(i);
+                    const x1 = x0 + w;
+                    if (x1 > X(setupCount - 1)) break;
+                    const clear = Math.min(1e4, ...rivals.map(([r0, r1]) => (x1 < r0 ? r0 - x1 : x0 > r1 ? x0 - r1 : -Math.min(x1, r1) + Math.max(x0, r0))));
+                    if (clear > best) {
+                      best = clear;
+                      far = i;
+                    }
+                  }
+                  return labelPill(X(far), Y(pAt(far)) + (long ? -30 : 30), `${label}  ${fmt(pAt(far))}`, G.goldHi, 'start', ease(frame, [GB.notes[1][0] + 70, GB.notes[1][0] + 70 + UNIT]));
+                })()}
+              </g>
+            );
+          })()}
 
           {/* invalidation */}
           {after(2) && (
@@ -377,6 +412,19 @@ export const GoldInsight: React.FC<GoldInsightProps> = (props) => {
           {/* structure points */}
           {after(0) && (
             <g opacity={focusDim(0)}>
+              {(pat.lines ?? []).map((l, k) => (
+                <line
+                  key={`l${k}`}
+                  x1={X(l.a[0])}
+                  y1={Y(l.a[1])}
+                  x2={X(l.a[0]) + (X(l.b[0]) - X(l.a[0])) * drawPts}
+                  y2={Y(l.a[1]) + (Y(l.b[1]) - Y(l.a[1])) * drawPts}
+                  stroke={G.gold}
+                  strokeOpacity={0.7}
+                  strokeWidth={1.6}
+                  strokeLinecap="round"
+                />
+              ))}
               <polyline
                 points={pts.map((p) => `${X(p.index)},${Y(p.price)}`).join(' ')}
                 fill="none"
@@ -389,13 +437,13 @@ export const GoldInsight: React.FC<GoldInsightProps> = (props) => {
               />
               {pts.map((p, k) => {
                 const on = ease(frame, [GB.notes[0][0] + 30 + k * 12, GB.notes[0][0] + 30 + k * 12 + UNIT]);
-                const isLow = long ? true : false;
+                const isLow = p.pos ? p.pos === 'below' : long;
                 const label = p.label.toUpperCase();
                 return (
                   <g key={k} opacity={on}>
                     <circle cx={X(p.index)} cy={Y(p.price)} r={13} fill="none" stroke={G.goldHi} strokeWidth={2} filter={noteIdx === 0 ? 'url(#glow)' : undefined} />
                     <circle cx={X(p.index)} cy={Y(p.price)} r={3} fill={G.goldHi} />
-                    {labelPill(X(p.index) - (label.length * 11.2 + 26) / 2, Y(p.price) + (isLow ? 40 : -40), label, G.goldHi, 'start', 1)}
+                    {labelPill(X(p.index) - (label.length * 11.2 + 26) / 2, Y(p.price) + (isLow ? 40 : -40), label, G.goldHi, 'start', 1 - ease(frame, [GB.notes[3][0], GB.notes[3][0] + UNIT], EASE_OUT))}
                   </g>
                 );
               })}

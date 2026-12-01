@@ -65,7 +65,11 @@ export type Pattern = {
   name: string;
   bias: 'bullish' | 'bearish';
   neckline: number;
-  points: {index: number; price: number; label: string}[];
+  points: {index: number; price: number; label: string; pos?: 'above' | 'below'}[];
+  /** Constructed patterns: boundary lines drawn with the structure. */
+  lines?: {a: [number, number]; b: [number, number]; label: string}[];
+  /** Constructed patterns: the line whose break confirms it, possibly sloped. */
+  trigger?: {a: [number, number]; b: [number, number]; label: string};
 };
 
 export type Outcome = {

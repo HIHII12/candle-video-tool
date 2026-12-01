@@ -86,10 +86,13 @@ def bo_cuc(v, d):
     return int(m.group(1)) if m else -1
 
 
+GIAY = 47.0  # do dai mong doi; doi bang --giay
+
+
 def soi(v):
     loi = []
     d = do_dai(v)
-    if not (46.0 <= d <= 48.0):
+    if not (GIAY - 1.0 <= d <= GIAY + 1.0):
         loi.append(f"do dai {d:.1f}s")
     ok, ghi = co_tieng(v)
     if not ok:
@@ -106,7 +109,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("thu_muc")
     ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("--giay", type=float, default=47.0, help="do dai video mong doi (giay)")
     a = ap.parse_args()
+    global GIAY
+    GIAY = a.giay
     if not FFMPEG:
         sys.exit("Khong tim thay ffmpeg. Chay lai CAI-DAT.bat.")
 
