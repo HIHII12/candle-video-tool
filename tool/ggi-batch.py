@@ -91,7 +91,8 @@ def job(k: int, args, out: Path):
     cfg = json.loads(props.read_text())
     cfg["nhac"] = MUSIC[k % len(MUSIC)]
     props.write_text(json.dumps(cfg))
-    title = TITLES[k % len(TITLES)].format(p=cfg["insight"]["pattern"], tf=tf)
+    # offset per lap of ORDER: 8 templates and 20 patterns line up every 40 videos
+    title = TITLES[(k + k // len(ORDER)) % len(TITLES)].format(p=cfg["insight"]["pattern"], tf=tf)
     tmp = out / f".{vid}.part.mp4"
     r = subprocess.run(["npx", "remotion", "render", "src/index.ts", "GoldInsight", str(tmp),
                         f"--props={props}", "--log=error", "--concurrency=2"],
