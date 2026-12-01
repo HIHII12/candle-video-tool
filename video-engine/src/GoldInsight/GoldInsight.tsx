@@ -93,7 +93,8 @@ export const GoldInsight: React.FC<GoldInsightProps> = (props) => {
   const intro = frameAround(candles, wideFrom, setupCount + room, [pat.neckline], 0.18, seen);
   const onPoints = frameAround(candles, pMin - 6, Math.min(setupCount + 2, pMax + 7), [pat.neckline], 0.16, seen);
   const onNeck = frameAround(candles, pMin - 5, setupCount + 6, [pat.neckline], 0.16, seen);
-  const onStop = frameAround(candles, pMin - 7, setupCount + 9, [pat.neckline, tr.stop], 0.14, seen);
+  // Extra room on the right: the invalidation label lives there, clear of the candles.
+  const onStop = frameAround(candles, pMin - 7, setupCount + 17, [pat.neckline, tr.stop], 0.14, seen);
   const vx = out.result === 'TP' ? tr.target : out.result === 'SL' ? tr.stop : candles[outIdx].close;
   const onVerdict = frameAround(candles, Math.max(-1, outIdx - 22), outIdx + 7, [vx, pat.neckline, tr.stop, tr.target], 0.1);
 
@@ -180,6 +181,31 @@ export const GoldInsight: React.FC<GoldInsightProps> = (props) => {
         </text>
       </g>
     );
+  };
+
+  /**
+   * Where a pill can sit on a horizontal level without covering a candle:
+   * scan along the level, on both sides of it, and take the right-most spot
+   * whose box meets no wick. Falls back to the future area on the right.
+   */
+  const clearSpot = (price: number, text: string, prefer: 1 | -1) => {
+    const w = text.length * 11.2 + 26;
+    const shownN = Math.ceil(shown);
+    const xMax = CHART.x + CHART.w - w - 84;
+    for (const dir of [prefer, -prefer] as const) {
+      const yc = Y(price) + dir * 26;
+      const top = yc - 17 - 6;
+      const bot = yc + 17 + 6;
+      for (let x = xMax; x >= CHART.x + 8; x -= 8) {
+        const hit = candles.slice(0, shownN).some((c, i) => {
+          const cx = X(i);
+          if (cx < x - bodyW || cx > x + w + bodyW) return false;
+          return Y(c.high) < bot && Y(c.low) > top;
+        });
+        if (!hit) return {x, y: yc};
+      }
+    }
+    return {x: xMax, y: Y(price) + prefer * 26};
   };
 
   const cues: Cue[] = [
@@ -393,7 +419,7 @@ export const GoldInsight: React.FC<GoldInsightProps> = (props) => {
                 strokeWidth={1.6}
                 strokeDasharray="8 7"
               />
-              {labelPill(X(setupCount + room - 1), Y(tr.stop) + (long ? -26 : 26), `INVALIDATION  ${fmt(tr.stop)}`, G.down, 'end', ease(frame, [GB.notes[2][0] + 60, GB.notes[2][0] + 60 + UNIT]))}
+              {(() => { const sp = clearSpot(tr.stop, `INVALIDATION  ${fmt(tr.stop)}`, long ? 1 : -1); return labelPill(sp.x, sp.y, `INVALIDATION  ${fmt(tr.stop)}`, G.down, 'start', ease(frame, [GB.notes[2][0] + 60, GB.notes[2][0] + 60 + UNIT])); })()}
             </g>
           )}
 
