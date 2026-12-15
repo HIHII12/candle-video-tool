@@ -5,7 +5,7 @@ import {XauChart} from './XauChart/XauChart';
 import {GoldInsight, type GoldInsightProps} from './GoldInsight/GoldInsight';
 import {GDURATION} from './GoldInsight/theme';
 import ggiDefault from './data/ggi-default.json';
-import {WeeklyRecap, WDURATION, type WeeklyProps} from './WeeklyRecap/WeeklyRecap';
+import {WeeklyRecap, weeklyDuration, type WeeklyProps} from './WeeklyRecap/WeeklyRecap';
 import weeklyDefault from '../data/weekly/2026-12-07.json';
 import {DURATION, durationFor} from './XauChart/storyboard';
 import {LessonShort} from './LessonShort/LessonShort';
@@ -93,7 +93,8 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="WeeklyRecap"
         component={WeeklyRecap}
-        durationInFrames={WDURATION}
+        durationInFrames={weeklyDuration(weeklyDefault as WeeklyProps)}
+        calculateMetadata={({props}) => ({durationInFrames: weeklyDuration(props as WeeklyProps)})}
         fps={60}
         width={1080}
         height={1920}

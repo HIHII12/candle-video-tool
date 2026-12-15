@@ -9,7 +9,9 @@
       "signals": 16,
       "tp": 14,
       "sl": 2,
-      "cancel": 0
+      "cancel": 0,
+      "shot": "proof/2026-12-07/mon.png",
+      "ratio": 2.2354
     },
     {
       "day": "Tuesday",
@@ -17,8 +19,10 @@
       "pips": 1080,
       "signals": 12,
       "tp": 11,
-      "sl": 1,
-      "cancel": 0
+      "sl": 0,
+      "cancel": 1,
+      "shot": "proof/2026-12-07/tue.png",
+      "ratio": 2.4827
     },
     {
       "day": "Wednesday",
@@ -27,7 +31,8 @@
       "signals": 7,
       "tp": 6,
       "sl": 0,
-      "cancel": 1
+      "cancel": 1,
+      "shot": null
     },
     {
       "day": "Thursday",
@@ -36,7 +41,9 @@
       "signals": 11,
       "tp": 11,
       "sl": 0,
-      "cancel": 0
+      "cancel": 0,
+      "shot": "proof/2026-12-07/thu.png",
+      "ratio": 2.2298
     },
     {
       "day": "Friday",
@@ -45,7 +52,9 @@
       "signals": 6,
       "tp": 6,
       "sl": 0,
-      "cancel": 0
+      "cancel": 0,
+      "shot": "proof/2026-12-07/fri.png",
+      "ratio": 2.3953
     }
   ],
   "lead": "A powerful week inside our private group — every signal executed with focus, accuracy and discipline.",
@@ -55,7 +64,7 @@
     "Consistency"
   ],
   "cta": "DM THE ADMIN",
-  "nhac": "ggi-ambient-01.wav",
+  "nhac": "ggi-ambient-01-40s.wav",
   "quote": "**PRIVATE** is not just about trading — it's about building success, week after week.",
   "inside": "Stay focused and disciplined.",
   "outside": "Don't watch from the sidelines — DM the admin today and claim your place in the PRIVATE group!",
