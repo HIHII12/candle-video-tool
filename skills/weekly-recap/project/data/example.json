@@ -1,0 +1,77 @@
+{
+  "week": "DEC 07 – 11, 2026",
+  "days": [
+    {
+      "day": "Monday",
+      "date": "DEC 07",
+      "pips": 1580,
+      "signals": 16,
+      "tp": 14,
+      "sl": 2,
+      "cancel": 0,
+      "shot": "proof/example/mon.png",
+      "ratio": 2.2607
+    },
+    {
+      "day": "Tuesday",
+      "date": "DEC 08",
+      "pips": 1080,
+      "signals": 12,
+      "tp": 11,
+      "sl": 0,
+      "cancel": 1,
+      "shot": "proof/example/tue.png",
+      "ratio": 2.514
+    },
+    {
+      "day": "Wednesday",
+      "date": "DEC 09",
+      "pips": 550,
+      "signals": 7,
+      "tp": 6,
+      "sl": 0,
+      "cancel": 1,
+      "shot": null
+    },
+    {
+      "day": "Thursday",
+      "date": "DEC 10",
+      "pips": 1660,
+      "signals": 11,
+      "tp": 11,
+      "sl": 0,
+      "cancel": 0,
+      "shot": "proof/example/thu.png",
+      "ratio": 2.255
+    },
+    {
+      "day": "Friday",
+      "date": "DEC 11",
+      "pips": 770,
+      "signals": 6,
+      "tp": 6,
+      "sl": 0,
+      "cancel": 0,
+      "shot": "proof/example/fri.png",
+      "ratio": 2.4223
+    }
+  ],
+  "net": 5640,
+  "lead": "A powerful week inside our private group — every signal executed with focus, accuracy and discipline.",
+  "words": [
+    "Exclusivity",
+    "Discipline",
+    "Consistency"
+  ],
+  "quote": "**PRIVATE** is not just about trading — it's about building success, week after week.",
+  "inside": "Stay focused and disciplined.",
+  "outside": "Don't watch from the sidelines — DM the admin today and claim your place in the PRIVATE group!",
+  "cta": "DM THE ADMIN",
+  "ctaSub": "Claim your place in the PRIVATE group",
+  "brand": {
+    "name": "Global Gold Insights",
+    "mark": "brand/ggi-mark.png",
+    "logo": "brand/ggi-logo-emboss.png"
+  },
+  "nhac": "ggi-ambient-01-40s.wav"
+}

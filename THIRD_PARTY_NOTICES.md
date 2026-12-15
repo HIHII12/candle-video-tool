@@ -46,3 +46,14 @@ QA report records exactly which assets were used.
 The soundtrack and cue WAV files under `video-engine/public/audio` were generated
 by the original tool's deterministic `scripts/make_audio.py`; no third-party music
 recording was added for case-001.
+
+## Cinzel (font)
+
+- Files: `video-engine/public/fonts/cinzel-latin-600.woff2`, `cinzel-latin-700.woff2`, embedded in `video-engine/src/fontCinzel.ts`
+- Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
+- License: SIL Open Font License 1.1
+- Obtained via the `@fontsource/cinzel` npm package (5.3.0).
+
+## Global Gold Insights music beds
+
+- `video-engine/public/audio/nhac/ggi-ambient-0*.wav` are synthesized by `video-engine/scripts/make_ggi_music.py`; no third-party audio.
