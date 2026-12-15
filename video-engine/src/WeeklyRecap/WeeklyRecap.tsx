@@ -25,6 +25,8 @@ export type WeeklyProps = {
   ctaSub: string;
   note?: string;
   nhac?: string | null;
+  /** Brand: display name, round mark and full logo (paths under public/). */
+  brand?: {name: string; mark: string; logo: string};
 };
 
 // Flat, warm, restrained: a finance product, not a slot machine.
@@ -133,6 +135,7 @@ const Stat: React.FC<{n: number; label: string; color: string}> = ({n, label, co
 
 export const WeeklyRecap: React.FC<WeeklyProps> = (props) => {
   const frame = useCurrentFrame();
+  const brand = props.brand ?? {name: 'GLOBAL GOLD INSIGHTS', mark: 'brand/ggi-mark.png', logo: 'brand/ggi-logo-emboss.png'};
   const T = timeline(props.days);
   const totals = props.days.reduce(
     (t, d) => ({pips: t.pips + d.pips, signals: t.signals + d.signals, tp: t.tp + d.tp, sl: t.sl + d.sl, cancel: t.cancel + d.cancel}),
@@ -168,9 +171,9 @@ export const WeeklyRecap: React.FC<WeeklyProps> = (props) => {
       <AbsoluteFill style={{transform: `translate(${camX}px, ${camY}px)`}}>
         {header > 0 && (
           <div style={{position: 'absolute', top: 92, left: 56, right: 56, display: 'flex', alignItems: 'center', gap: 18, opacity: header}}>
-            <Img src={staticFile('brand/ggi-mark.png')} style={{width: 76, height: 76, borderRadius: 38, boxShadow: `0 0 0 2px ${C.line}, 0 0 30px rgba(255,200,110,0.35)`}} />
+            <Img src={staticFile(brand.mark)} style={{width: 76, height: 76, borderRadius: 38, boxShadow: `0 0 0 2px ${C.line}, 0 0 30px rgba(255,200,110,0.35)`}} />
             <div style={{flex: 1}}>
-              <div style={{fontSize: 32, fontWeight: 900, letterSpacing: 4, color: C.ink, textShadow: LIFT}}>GLOBAL GOLD INSIGHTS</div>
+              <div style={{fontSize: 32, fontWeight: 900, letterSpacing: 4, color: C.ink, textShadow: LIFT}}>{brand.name.toUpperCase()}</div>
               <div style={{marginTop: 4, fontSize: 21, fontWeight: 700, letterSpacing: 4, color: C.goldDim, textShadow: LIFT}}>WEEKLY RESULTS · {props.week}</div>
             </div>
           </div>
@@ -180,7 +183,7 @@ export const WeeklyRecap: React.FC<WeeklyProps> = (props) => {
         <Scene frame={frame} range={T.intro}>
           <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', paddingBottom: 80}}>
             <Img
-              src={staticFile('brand/ggi-logo-emboss.png')}
+              src={staticFile(brand.logo)}
               style={{width: 640, height: 640, WebkitMaskImage: 'radial-gradient(circle at 50% 50%, #000 34%, transparent 64%)', maskImage: 'radial-gradient(circle at 50% 50%, #000 34%, transparent 64%)', transform: `scale(${0.95 + 0.05 * ease(frame, [0, 150], EASE_CAM)})`}}
             />
             <div style={{marginTop: -30, opacity: ease(frame, [40, 40 + UNIT]), textAlign: 'center'}}>
@@ -302,7 +305,7 @@ export const WeeklyRecap: React.FC<WeeklyProps> = (props) => {
         {/* 5 — the close: the group's own words, then the call to action */}
         <Scene frame={frame} range={T.close} last>
           <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', padding: '0 64px'}}>
-            <Img src={staticFile('brand/ggi-mark.png')} style={{width: 180, height: 180, borderRadius: 90, boxShadow: `0 0 0 2px ${C.line}, 0 0 70px rgba(255,200,110,0.45)`, opacity: ease(frame, [T.close[0], T.close[0] + UNIT])}} />
+            <Img src={staticFile(brand.mark)} style={{width: 180, height: 180, borderRadius: 90, boxShadow: `0 0 0 2px ${C.line}, 0 0 70px rgba(255,200,110,0.45)`, opacity: ease(frame, [T.close[0], T.close[0] + UNIT])}} />
             <div style={{marginTop: 40, display: 'flex', gap: 22, opacity: ease(frame, [T.close[0] + 10, T.close[0] + 10 + UNIT])}}>
               {props.words.map((w, k) => (
                 <React.Fragment key={w}>
