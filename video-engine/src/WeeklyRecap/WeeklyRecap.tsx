@@ -29,16 +29,20 @@ export type WeeklyProps = {
 
 // Flat, warm, restrained: a finance product, not a slot machine.
 const C = {
-  gold: '#e9c37a',
-  goldDim: 'rgba(233,195,122,0.75)',
-  ink: '#f7f3ea',
-  dim: 'rgba(247,243,234,0.66)',
-  faint: 'rgba(247,243,234,0.38)',
-  tp: '#3ddc97',
-  sl: '#ff5d5d',
-  card: 'rgba(22,18,13,0.78)',
-  line: 'rgba(233,195,122,0.28)',
+  gold: '#ffd27a',
+  goldDim: 'rgba(255,214,140,0.92)',
+  ink: '#ffffff',
+  dim: 'rgba(255,248,235,0.88)',
+  faint: 'rgba(255,248,235,0.66)',
+  tp: '#43f0a4',
+  sl: '#ff6b6b',
+  // glass: lighter than the stage, so panels lift off it instead of sinking
+  card: 'linear-gradient(160deg, rgba(255,236,200,0.16) 0%, rgba(255,220,160,0.07) 100%)',
+  line: 'rgba(255,214,140,0.45)',
 };
+// readable on any part of the stage without looking outlined
+const LIFT = '0 2px 18px rgba(0,0,0,0.45)';
+const GLOW = '0 0 28px rgba(255,200,110,0.45), 0 2px 10px rgba(0,0,0,0.35)';
 
 const DAY_LEN = 240;
 const NOSHOT_LEN = 170;
@@ -77,7 +81,7 @@ const Scene: React.FC<{frame: number; range: readonly [number, number]; last?: b
 };
 
 const Label: React.FC<{children: React.ReactNode; color?: string; size?: number}> = ({children, color = C.gold, size = 22}) => (
-  <div style={{fontSize: size, letterSpacing: size * 0.22, fontWeight: 700, color, textTransform: 'uppercase'}}>{children}</div>
+  <div style={{fontSize: size, letterSpacing: size * 0.22, fontWeight: 800, color, textTransform: 'uppercase', textShadow: LIFT}}>{children}</div>
 );
 
 /** An iPhone-like device with the channel's screenshot inside, scrolling slowly. */
@@ -122,8 +126,8 @@ const Phone: React.FC<{frame: number; at: number; len: number; src: string; rati
 
 const Stat: React.FC<{n: number; label: string; color: string}> = ({n, label, color}) => (
   <span style={{display: 'inline-flex', alignItems: 'baseline', gap: 8}}>
-    <b style={{fontSize: 34, fontWeight: 800, color, fontVariantNumeric: 'tabular-nums'}}>{n}</b>
-    <span style={{fontSize: 22, letterSpacing: 2, fontWeight: 700, color: C.dim}}>{label}</span>
+    <b style={{fontSize: 42, fontWeight: 800, color, fontVariantNumeric: 'tabular-nums', textShadow: LIFT}}>{n}</b>
+    <span style={{fontSize: 26, letterSpacing: 2, fontWeight: 700, color: C.dim, textShadow: LIFT}}>{label}</span>
   </span>
 );
 
@@ -146,27 +150,28 @@ export const WeeklyRecap: React.FC<WeeklyProps> = (props) => {
   const camY = 3 * Math.sin(frame / 83 + 2);
 
   return (
-    <AbsoluteFill style={{background: '#0b0907', fontFamily: SANS, overflow: 'hidden'}}>
+    <AbsoluteFill style={{background: '#241a0f', fontFamily: SANS, overflow: 'hidden'}}>
       <AbsoluteFill
         style={{
           background: [
-            'radial-gradient(ellipse 90% 50% at 50% 38%, rgba(233,170,80,0.20) 0%, rgba(233,170,80,0.05) 50%, transparent 75%)',
-            'radial-gradient(ellipse 120% 45% at 50% 105%, rgba(150,100,40,0.25) 0%, transparent 70%)',
-            'linear-gradient(180deg, #16110b 0%, #0b0907 50%, #120d08 100%)',
+            `radial-gradient(ellipse 95% 55% at ${50 + 5 * Math.sin(frame / 240)}% 40%, rgba(255,196,110,0.42) 0%, rgba(214,150,70,0.16) 50%, transparent 80%)`,
+            'radial-gradient(ellipse 130% 50% at 50% 105%, rgba(214,150,70,0.38) 0%, transparent 72%)',
+            'radial-gradient(ellipse 120% 40% at 50% -5%, rgba(255,214,150,0.22) 0%, transparent 70%)',
+            'linear-gradient(180deg, #3a2a16 0%, #241a0f 45%, #33240f 100%)',
           ].join(','),
         }}
       />
-      <div style={{position: 'absolute', inset: 0, opacity: 0.55}}>
-        <Bokeh frame={frame} count={14} />
+      <div style={{position: 'absolute', inset: 0, opacity: 0.8}}>
+        <Bokeh frame={frame} count={16} />
       </div>
 
       <AbsoluteFill style={{transform: `translate(${camX}px, ${camY}px)`}}>
         {header > 0 && (
           <div style={{position: 'absolute', top: 92, left: 56, right: 56, display: 'flex', alignItems: 'center', gap: 18, opacity: header}}>
-            <Img src={staticFile('brand/ggi-mark.png')} style={{width: 64, height: 64, borderRadius: 32, boxShadow: `0 0 0 1.5px ${C.line}`}} />
+            <Img src={staticFile('brand/ggi-mark.png')} style={{width: 76, height: 76, borderRadius: 38, boxShadow: `0 0 0 2px ${C.line}, 0 0 30px rgba(255,200,110,0.35)`}} />
             <div style={{flex: 1}}>
-              <div style={{fontSize: 28, fontWeight: 800, letterSpacing: 4, color: C.ink}}>GLOBAL GOLD INSIGHTS</div>
-              <div style={{marginTop: 4, fontSize: 18, fontWeight: 600, letterSpacing: 4, color: C.goldDim}}>WEEKLY RESULTS · {props.week}</div>
+              <div style={{fontSize: 32, fontWeight: 900, letterSpacing: 4, color: C.ink, textShadow: LIFT}}>GLOBAL GOLD INSIGHTS</div>
+              <div style={{marginTop: 4, fontSize: 21, fontWeight: 700, letterSpacing: 4, color: C.goldDim, textShadow: LIFT}}>WEEKLY RESULTS · {props.week}</div>
             </div>
           </div>
         )}
@@ -180,7 +185,7 @@ export const WeeklyRecap: React.FC<WeeklyProps> = (props) => {
             />
             <div style={{marginTop: -30, opacity: ease(frame, [40, 40 + UNIT]), textAlign: 'center'}}>
               <Label size={28}>Weekly results</Label>
-              <div style={{marginTop: 12, fontSize: 40, fontWeight: 800, letterSpacing: 2, color: C.ink}}>{props.week}</div>
+              <div style={{marginTop: 12, fontSize: 48, fontWeight: 900, letterSpacing: 2, color: C.ink, textShadow: LIFT}}>{props.week}</div>
             </div>
           </AbsoluteFill>
         </Scene>
@@ -189,17 +194,17 @@ export const WeeklyRecap: React.FC<WeeklyProps> = (props) => {
         <Scene frame={frame} range={T.hero}>
           <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', paddingBottom: 60}}>
             <Label size={26}>Net profit this week</Label>
-            <div style={{marginTop: 10, fontSize: 230, fontWeight: 900, letterSpacing: -8, lineHeight: 1, color: C.gold, fontVariantNumeric: 'tabular-nums', textShadow: `0 0 ${20 + 30 * interpolate(frame, [land, land + 6, land + 40], [0, 1, 0], clamp)}px rgba(233,195,122,0.35)`}}>
+            <div style={{marginTop: 10, fontSize: 250, fontWeight: 900, letterSpacing: -8, lineHeight: 1, color: C.gold, fontVariantNumeric: 'tabular-nums', textShadow: `0 0 ${30 + 40 * interpolate(frame, [land, land + 6, land + 40], [0, 1, 0], clamp)}px rgba(255,190,90,0.6), 0 6px 24px rgba(0,0,0,0.4)`}}>
               +{fmt(Math.round(props.net * ease(frame, [T.hero[0] + 6, land], EASE_CAM)))}
             </div>
-            <div style={{fontSize: 56, fontWeight: 800, letterSpacing: 20, color: C.ink}}>PIPS</div>
+            <div style={{fontSize: 64, fontWeight: 900, letterSpacing: 22, color: C.ink, textShadow: LIFT}}>PIPS</div>
             <div style={{marginTop: 40, display: 'flex', gap: 34, opacity: ease(frame, [land, land + UNIT])}}>
               <Stat n={totals.signals} label="signals" color={C.ink} />
               <Stat n={totals.tp} label="TP" color={C.tp} />
               <Stat n={totals.sl} label="SL" color={C.sl} />
               <Stat n={totals.cancel} label="cancel" color={C.ink} />
             </div>
-            <div style={{marginTop: 46, maxWidth: 880, textAlign: 'center', fontSize: 36, lineHeight: 1.4, fontWeight: 500, color: C.dim, opacity: ease(frame, [land + 30, land + 30 + UNIT])}}>
+            <div style={{marginTop: 46, maxWidth: 880, textAlign: 'center', fontSize: 42, lineHeight: 1.4, fontWeight: 600, color: C.ink, textShadow: LIFT, opacity: ease(frame, [land + 30, land + 30 + UNIT])}}>
               {props.lead}
             </div>
           </AbsoluteFill>
@@ -218,11 +223,11 @@ export const WeeklyRecap: React.FC<WeeklyProps> = (props) => {
                     <Label size={22}>
                       Day {k + 1} of {props.days.length} · {d.date}
                     </Label>
-                    <div style={{marginTop: 6, fontSize: 64, fontWeight: 900, letterSpacing: -1, color: C.ink}}>{d.day}</div>
+                    <div style={{marginTop: 6, fontSize: 76, fontWeight: 900, letterSpacing: -1, color: C.ink, textShadow: LIFT}}>{d.day}</div>
                   </div>
                   <div style={{textAlign: 'right'}}>
-                    <div style={{fontSize: 96, fontWeight: 900, letterSpacing: -3, lineHeight: 1, color: C.gold, fontVariantNumeric: 'tabular-nums'}}>+{fmt(Math.round(d.pips * count))}</div>
-                    <div style={{fontSize: 22, fontWeight: 700, letterSpacing: 6, color: C.goldDim}}>PIPS</div>
+                    <div style={{fontSize: 108, fontWeight: 900, letterSpacing: -3, lineHeight: 1, color: C.gold, fontVariantNumeric: 'tabular-nums', textShadow: GLOW}}>+{fmt(Math.round(d.pips * count))}</div>
+                    <div style={{fontSize: 26, fontWeight: 800, letterSpacing: 6, color: C.goldDim, textShadow: LIFT}}>PIPS</div>
                   </div>
                 </div>
                 <div style={{marginTop: 18, paddingTop: 18, borderTop: `1px solid ${C.line}`, display: 'flex', gap: 26}}>
@@ -231,8 +236,8 @@ export const WeeklyRecap: React.FC<WeeklyProps> = (props) => {
                   <Stat n={d.sl} label="SL" color={d.sl ? C.sl : C.dim} />
                   <Stat n={d.cancel} label="cancel" color={C.ink} />
                 </div>
-                <div style={{marginTop: 10, fontSize: 22, fontWeight: 600, color: C.faint, letterSpacing: 1.5, fontVariantNumeric: 'tabular-nums'}}>
-                  Week so far: <span style={{color: C.dim}}>+{fmt(Math.round(running))} pips</span>
+                <div style={{marginTop: 12, fontSize: 27, fontWeight: 700, color: C.faint, letterSpacing: 1.5, fontVariantNumeric: 'tabular-nums', textShadow: LIFT}}>
+                  Week so far: <span style={{color: C.gold}}>+{fmt(Math.round(running))} pips</span>
                 </div>
               </div>
               {d.shot ? (
@@ -240,7 +245,7 @@ export const WeeklyRecap: React.FC<WeeklyProps> = (props) => {
                   <Phone frame={frame} at={r[0]} len={r[1] - r[0]} src={d.shot} ratio={d.ratio ?? 2.24} width={700} />
                 </div>
               ) : (
-                <div style={{position: 'absolute', top: 640, left: 56, right: 56, height: 700, borderRadius: 32, background: C.card, border: `1px solid ${C.line}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 34}}>
+                <div style={{position: 'absolute', top: 640, left: 56, right: 56, height: 700, borderRadius: 32, background: C.card, backdropFilter: 'blur(6px)', boxShadow: '0 20px 50px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,240,210,0.25)', border: `1px solid ${C.line}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 34}}>
                   {[
                     {n: d.tp, label: 'Take-profits', color: C.tp},
                     {n: d.sl, label: 'Stop-losses', color: d.sl ? C.sl : C.dim},
@@ -248,7 +253,7 @@ export const WeeklyRecap: React.FC<WeeklyProps> = (props) => {
                   ].map((s) => (
                     <div key={s.label} style={{display: 'flex', alignItems: 'baseline', gap: 22}}>
                       <span style={{fontSize: 120, fontWeight: 900, color: s.color, lineHeight: 1}}>{s.n}</span>
-                      <span style={{fontSize: 30, fontWeight: 700, letterSpacing: 4, color: C.dim, textTransform: 'uppercase'}}>{s.label}</span>
+                      <span style={{fontSize: 34, fontWeight: 800, letterSpacing: 4, color: C.ink, textTransform: 'uppercase', textShadow: LIFT}}>{s.label}</span>
                     </div>
                   ))}
                 </div>
@@ -261,7 +266,7 @@ export const WeeklyRecap: React.FC<WeeklyProps> = (props) => {
         <Scene frame={frame} range={T.totals}>
           <div style={{position: 'absolute', top: 230, left: 56, right: 56}}>
             <Label size={24}>The week, day by day</Label>
-            <div style={{marginTop: 8, fontSize: 64, fontWeight: 900, letterSpacing: -1, color: C.ink}}>+{fmt(props.net)} pips</div>
+            <div style={{marginTop: 8, fontSize: 84, fontWeight: 900, letterSpacing: -1, color: C.gold, textShadow: GLOW}}>+{fmt(props.net)} pips</div>
           </div>
           {(() => {
             const maxP = Math.max(...props.days.map((d) => d.pips));
@@ -273,7 +278,7 @@ export const WeeklyRecap: React.FC<WeeklyProps> = (props) => {
               const h = (H * d.pips * g) / maxP;
               return (
                 <div key={d.day} style={{position: 'absolute', left: 56 + k * w, width: w, top: base - h - 70, height: h + 70, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
-                  <div style={{fontSize: 32, fontWeight: 800, color: C.gold, fontVariantNumeric: 'tabular-nums', opacity: g}}>+{fmt(Math.round(d.pips * g))}</div>
+                  <div style={{fontSize: 36, fontWeight: 900, color: C.ink, fontVariantNumeric: 'tabular-nums', opacity: g, textShadow: LIFT}}>+{fmt(Math.round(d.pips * g))}</div>
                   <div style={{marginTop: 14, width: w * 0.62, flex: 1, borderRadius: '14px 14px 4px 4px', background: 'linear-gradient(180deg, #f3d18e 0%, #b98a3a 100%)', boxShadow: '0 0 30px rgba(233,195,122,0.18)'}} />
                 </div>
               );
@@ -281,12 +286,12 @@ export const WeeklyRecap: React.FC<WeeklyProps> = (props) => {
           })()}
           <div style={{position: 'absolute', top: 1252, left: 56, right: 56, display: 'flex', borderTop: `1px solid ${C.line}`, paddingTop: 16}}>
             {props.days.map((d) => (
-              <div key={d.day} style={{flex: 1, textAlign: 'center', fontSize: 24, fontWeight: 700, letterSpacing: 3, color: C.dim}}>
+              <div key={d.day} style={{flex: 1, textAlign: 'center', fontSize: 28, fontWeight: 800, letterSpacing: 3, color: C.dim, textShadow: LIFT}}>
                 {d.day.slice(0, 3).toUpperCase()}
               </div>
             ))}
           </div>
-          <div style={{position: 'absolute', top: 1380, left: 56, right: 56, padding: '30px 36px', borderRadius: 28, background: C.card, border: `1px solid ${C.line}`, display: 'flex', justifyContent: 'space-between', opacity: ease(frame, [T.totals[0] + 130, T.totals[0] + 130 + UNIT])}}>
+          <div style={{position: 'absolute', top: 1380, left: 56, right: 56, padding: '30px 36px', borderRadius: 28, background: C.card, backdropFilter: 'blur(6px)', boxShadow: '0 20px 50px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,240,210,0.25)', border: `1px solid ${C.line}`, display: 'flex', justifyContent: 'space-between', opacity: ease(frame, [T.totals[0] + 130, T.totals[0] + 130 + UNIT])}}>
             <Stat n={totals.signals} label="signals" color={C.ink} />
             <Stat n={totals.tp} label="TP" color={C.tp} />
             <Stat n={totals.sl} label="SL" color={C.sl} />
@@ -297,19 +302,19 @@ export const WeeklyRecap: React.FC<WeeklyProps> = (props) => {
         {/* 5 — the close: the group's own words, then the call to action */}
         <Scene frame={frame} range={T.close} last>
           <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', padding: '0 64px'}}>
-            <Img src={staticFile('brand/ggi-mark.png')} style={{width: 130, height: 130, borderRadius: 65, boxShadow: `0 0 0 1.5px ${C.line}, 0 0 50px rgba(233,195,122,0.25)`, opacity: ease(frame, [T.close[0], T.close[0] + UNIT])}} />
+            <Img src={staticFile('brand/ggi-mark.png')} style={{width: 180, height: 180, borderRadius: 90, boxShadow: `0 0 0 2px ${C.line}, 0 0 70px rgba(255,200,110,0.45)`, opacity: ease(frame, [T.close[0], T.close[0] + UNIT])}} />
             <div style={{marginTop: 40, display: 'flex', gap: 22, opacity: ease(frame, [T.close[0] + 10, T.close[0] + 10 + UNIT])}}>
               {props.words.map((w, k) => (
                 <React.Fragment key={w}>
-                  {k > 0 && <span style={{color: C.faint, fontSize: 26}}>·</span>}
-                  <Label size={24} color={k === 1 ? C.gold : C.dim}>
+                  {k > 0 && <span style={{color: C.gold, fontSize: 30}}>·</span>}
+                  <Label size={30} color={k === 1 ? C.gold : C.ink}>
                     {w}
                   </Label>
                 </React.Fragment>
               ))}
             </div>
-            <div style={{marginTop: 36, textAlign: 'center', fontSize: 50, lineHeight: 1.25, fontWeight: 800, letterSpacing: -0.5, color: C.ink, opacity: ease(frame, [T.close[0] + 24, T.close[0] + 24 + UNIT])}}>
-              {props.quote.split('**').map((p, i) => (i % 2 ? <span key={i} style={{color: C.gold}}>{p}</span> : <React.Fragment key={i}>{p}</React.Fragment>))}
+            <div style={{marginTop: 40, textAlign: 'center', fontSize: 62, lineHeight: 1.22, fontWeight: 900, letterSpacing: -0.5, color: C.ink, textShadow: LIFT, opacity: ease(frame, [T.close[0] + 24, T.close[0] + 24 + UNIT])}}>
+              {props.quote.split('**').map((p, i) => (i % 2 ? <span key={i} style={{color: C.gold, textShadow: GLOW}}>{p}</span> : <React.Fragment key={i}>{p}</React.Fragment>))}
             </div>
             {[
               {tag: 'To those inside', text: props.inside, at: T.close[0] + 90},
@@ -317,9 +322,9 @@ export const WeeklyRecap: React.FC<WeeklyProps> = (props) => {
             ].map((r) => {
               const inT = ease(frame, [r.at, r.at + UNIT]);
               return (
-                <div key={r.tag} style={{marginTop: 30, width: '100%', padding: '26px 32px', borderRadius: 24, background: C.card, border: `1px solid ${C.line}`, opacity: inT, transform: `translateY(${24 * (1 - inT)}px)`}}>
-                  <Label size={20}>{r.tag}</Label>
-                  <div style={{marginTop: 10, fontSize: 34, lineHeight: 1.35, fontWeight: 600, color: C.ink}}>{r.text}</div>
+                <div key={r.tag} style={{marginTop: 34, width: '100%', padding: '32px 38px', borderRadius: 28, background: C.card, backdropFilter: 'blur(6px)', boxShadow: '0 20px 50px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,240,210,0.25)', border: `1px solid ${C.line}`, opacity: inT, transform: `translateY(${24 * (1 - inT)}px)`}}>
+                  <Label size={24}>{r.tag}</Label>
+                  <div style={{marginTop: 12, fontSize: 42, lineHeight: 1.3, fontWeight: 700, color: C.ink, textShadow: LIFT}}>{r.text}</div>
                 </div>
               );
             })}
@@ -329,10 +334,10 @@ export const WeeklyRecap: React.FC<WeeklyProps> = (props) => {
               const pulse = 0.5 + 0.5 * Math.sin((frame - at) / 10);
               return (
                 <div style={{marginTop: 48, textAlign: 'center', opacity: inT, transform: `translateY(${20 * (1 - inT)}px)`}}>
-                  <div style={{display: 'inline-block', padding: '28px 70px', borderRadius: 999, background: C.gold, color: '#17110a', fontSize: 44, fontWeight: 900, letterSpacing: 2, boxShadow: `0 0 ${24 + 30 * pulse}px rgba(233,195,122,${0.3 + 0.3 * pulse}), 0 16px 40px rgba(0,0,0,0.5)`}}>
+                  <div style={{display: 'inline-block', padding: '34px 84px', borderRadius: 999, background: 'linear-gradient(180deg, #ffe7ad 0%, #ffd27a 50%, #e9ad4e 100%)', color: '#1a1206', fontSize: 54, fontWeight: 900, letterSpacing: 2, boxShadow: `0 0 ${24 + 30 * pulse}px rgba(233,195,122,${0.3 + 0.3 * pulse}), 0 16px 40px rgba(0,0,0,0.5)`}}>
                     {props.cta}
                   </div>
-                  <div style={{marginTop: 20, fontSize: 28, fontWeight: 600, color: C.dim}}>{props.ctaSub}</div>
+                  <div style={{marginTop: 24, fontSize: 34, fontWeight: 700, color: C.ink, textShadow: LIFT}}>{props.ctaSub}</div>
                 </div>
               );
             })()}
@@ -348,14 +353,14 @@ export const WeeklyRecap: React.FC<WeeklyProps> = (props) => {
       ))}
 
       {/* film grain + vignette: what separates footage from a render */}
-      <svg width={1080} height={1920} style={{position: 'absolute', inset: 0, opacity: 0.09, mixBlendMode: 'overlay', pointerEvents: 'none'}}>
+      <svg width={1080} height={1920} style={{position: 'absolute', inset: 0, opacity: 0.05, mixBlendMode: 'overlay', pointerEvents: 'none'}}>
         <filter id="wgrain">
           <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} seed={frame % 6} />
           <feColorMatrix type="saturate" values="0" />
         </filter>
         <rect width={1080} height={1920} filter="url(#wgrain)" />
       </svg>
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 65% at 50% 50%, transparent 55%, rgba(0,0,0,0.5) 100%)', pointerEvents: 'none'}} />
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse 85% 70% at 50% 50%, transparent 62%, rgba(10,6,2,0.22) 100%)', pointerEvents: 'none'}} />
 
       {props.note ? <div style={{position: 'absolute', bottom: 22, left: 40, right: 40, textAlign: 'center', fontSize: 18, color: C.faint}}>{props.note}</div> : null}
 
